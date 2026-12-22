@@ -2,6 +2,8 @@ package greymerk.roguelike.dungeon.settings;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,8 +14,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
-import com.google.common.base.Charsets;
-import com.google.common.io.Files;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
@@ -104,7 +104,7 @@ public class SettingsResolver {
 
     private static String readFile(File toParse) throws Exception {
         try {
-            return Files.toString(toParse, Charsets.UTF_8);
+            return new String(Files.readAllBytes(toParse.toPath()), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new Exception("Error reading file");
         }
@@ -169,6 +169,18 @@ public class SettingsResolver {
         DungeonSettings override = this.settings.get(name);
         if (override == null) return null;
         return new DungeonSettings(this.base, override);
+    }
+
+    /** Whether any settings allow a dungeon in this dimension, whatever the biome. */
+    public boolean canSpawnInDimension(int dimension) {
+        if (this.base.isValidDimension(dimension)) return true;
+        for (DungeonSettings setting : this.builtin) {
+            if (setting.isValidDimension(dimension)) return true;
+        }
+        for (DungeonSettings setting : this.settings.values()) {
+            if (setting.isValidDimension(dimension)) return true;
+        }
+        return false;
     }
 
     public ISettings getSettings(IWorldEditor editor, Random rand, Coord pos) {
