@@ -179,6 +179,10 @@ public class DungeonSettings implements ISettings {
         return this.criteria.isValid(editor, pos);
     }
 
+    boolean isValidDimension(int dimension) {
+        return this.criteria != null && this.criteria.isValidDimension(dimension);
+    }
+
     @Override
     public LevelSettings getLevelSettings(int level) {
         return levels.get(level);

@@ -86,14 +86,12 @@ public class SpawnCriteria {
         this.dimensionWhiteList = whiteList;
     }
 
-    public boolean isValid(IWorldEditor editor, Coord pos) {
-
-        Integer dimID = editor.getDimension();
+    boolean isValidDimension(int dimID) {
 
         List<Integer> dimBL = new ArrayList<Integer>();
 
         if (this.dimensionBlackList != null) {
-            this.dimensionBlackList.addAll(this.dimensionBlackList);
+            dimBL.addAll(this.dimensionBlackList);
         }
 
         dimBL.addAll(RogueConfig.getIntList(RogueConfig.DIMENSIONBL));
@@ -108,7 +106,12 @@ public class SpawnCriteria {
 
         dimWL.addAll(RogueConfig.getIntList(RogueConfig.DIMENSIONWL));
 
-        if (!dimWL.isEmpty() && !dimWL.contains(dimID)) return false;
+        return dimWL.isEmpty() || dimWL.contains(dimID);
+    }
+
+    public boolean isValid(IWorldEditor editor, Coord pos) {
+
+        if (!this.isValidDimension(editor.getDimension())) return false;
 
         if (this.biomes == null && this.biomeTypes == null) return true;
 

@@ -145,7 +145,9 @@ public class Dungeon implements IDungeon {
 
     public void spawnInChunk(Random rand, int chunkX, int chunkZ) {
 
-        if (Dungeon.canSpawnInChunk(chunkX, chunkZ, editor)) {
+        // The dimension is checked before any location, as testing one can generate its chunk
+        if (Dungeon.canSpawnInChunk(chunkX, chunkZ, editor)
+                && settingsResolver.canSpawnInDimension(editor.getDimension())) {
             int x = chunkX * 16 + 4;
             int z = chunkZ * 16 + 4;
 
